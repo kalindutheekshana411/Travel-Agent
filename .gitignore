@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Environment Variables & Secrets
+.env
+.streamlit/secrets.toml
+
+# Data & Cache
+.chroma/
+faiss_index/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store

@@ -2,19 +2,29 @@
 
 **Horizon Campus — Faculty of Information Technology**  
 **Module:** IT41043 — Intelligent Systems (Agentic AI)  
-**Submission:** Agentic AI Application Repository & Live Streamlit Application  
+**Repository:** [https://github.com/kalindutheekshana411/Travel-Agent](https://github.com/kalindutheekshana411/Travel-Agent)  
+**Live Streamlit App:** [https://travel-agent-hxvtvwuk9nhdhmatgakrk4.streamlit.app/](https://travel-agent-hxvtvwuk9nhdhmatgakrk4.streamlit.app/)  
 
 ---
 
 ## 1. Project Overview
 
-**LankaTravel AI** is an intelligent, multi-agent AI travel planning platform tailored specifically for Sri Lanka tourism. The system addresses real-world logistical and planning challenges faced by international and domestic tourists in Sri Lanka—such as navigating monsoon seasons, calculating multi-destination routes, estimating realistic budgets, adhering to cultural temple etiquette, and curating day-by-day travel itineraries.
+**LankaTravel AI** (Ceylon Explorer) is an intelligent, multi-agent AI travel planning platform tailored specifically for Sri Lanka tourism. The system addresses real-world logistical and planning challenges faced by international and domestic tourists in Sri Lanka—such as navigating monsoon seasons, calculating multi-destination routes, estimating realistic budgets in Sri Lankan Rupees (LKR / Rs.), adhering to cultural temple etiquette, and curating day-by-day travel itineraries.
 
-The application leverages **4 distinct agentic design patterns**, a structured **agent-to-agent message protocol**, a **deliberate multi-model selection matrix** across Groq and OpenRouter, and a **grounded Retrieval-Augmented Generation (RAG)** pipeline powered by a 21-document domain knowledge base.
+The application leverages **4 distinct agentic design patterns**, a structured **agent-to-agent message protocol**, a **deliberate multi-model selection matrix** across Groq and OpenRouter, a **conversational RAG chatbot**, and a **grounded Retrieval-Augmented Generation (RAG)** pipeline powered by a 21-document domain knowledge base.
 
 ---
 
-## 2. System Architecture
+## 2. Live Application & Submission Links
+
+| Deliverable | URL |
+| :--- | :--- |
+| **🚀 Live Streamlit Cloud App** | [https://travel-agent-hxvtvwuk9nhdhmatgakrk4.streamlit.app/](https://travel-agent-hxvtvwuk9nhdhmatgakrk4.streamlit.app/) |
+| **📦 GitHub Repository** | [https://github.com/kalindutheekshana411/Travel-Agent](https://github.com/kalindutheekshana411/Travel-Agent) |
+
+---
+
+## 3. System Architecture
 
 ```mermaid
 graph TD
@@ -30,7 +40,7 @@ graph TD
         VectorDB -- Chunks --> RAGWorker
         
         Orchestrator --> RouteWorker[🚗 RouteBudgetWorker]
-        RouteWorker -->|3. Calculate Distance & Budget| Tools[🧮 Travel & Distance Tools]
+        RouteWorker -->|3. Calculate Distance & LKR Budget| Tools[🧮 Travel & Distance Tools]
         
         Orchestrator --> Generator[📝 ItineraryGeneratorWorker - Llama-3.3-70B]
         Generator -->|4. Generate Plan| PreliminaryItinerary[Draft Itinerary]
@@ -40,22 +50,22 @@ graph TD
     end
     
     Bus -->|Trace Logs| App
-    RefinedItinerary -->|Display Interactive Plan| App
+    RefinedItinerary -->|Display Interactive Plan in Rs.| App
 ```
 
 ---
 
-## 3. Technical Requirements Implementation
+## 4. Technical Requirements Implementation
 
 ### a) Agentic Design Patterns
 This application implements **4 distinct agentic design patterns**:
 
 | Design Pattern | Code Location | Implementation Details |
 | :--- | :--- | :--- |
-| **1. Intent Router Pattern** | [`src/agents/router_agent.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/agents/router_agent.py) | `RouterAgent` uses ultra-low latency `llama-3.1-8b-instant` to classify user intent (full trip, specific location query, budget inquiry) and route sub-tasks. |
+| **1. Intent Router Pattern** | [`src/agents/router_agent.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/agents/router_agent.py) | `RouterAgent` uses ultra-low latency `llama-3.1-8b-instant` to classify user intent (full trip, location query, budget inquiry) and route sub-tasks. |
 | **2. Orchestrator-Worker Pattern** | [`src/agents/orchestrator.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/agents/orchestrator.py), [`src/agents/worker_agents.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/agents/worker_agents.py) | `MasterOrchestrator` delegates tasks to specialized workers (`RAGSearchWorker`, `RouteBudgetWorker`, `ItineraryGeneratorWorker`). |
-| **3. Reflection / Self-Critique Pattern** | [`src/agents/critic_agent.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/agents/critic_agent.py) | `CriticAgent` inspects generated itineraries against constraints (travel feasibility, budget compliance, weather season), scoring quality out of 10 and adding refinement notes. |
-| **4. Tool-Use / ReAct Pattern** | [`src/tools/rag_tool.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/tools/rag_tool.py), [`src/tools/travel_tools.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/tools/travel_tools.py) | Workers dynamically invoke tools (`rag_knowledge_search`, `distance_and_route_calculator`, `budget_breakdown_estimator`). |
+| **3. Reflection / Self-Critique Pattern** | [`src/agents/critic_agent.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/agents/critic_agent.py) | `CriticAgent` inspects generated itineraries against constraints (travel feasibility, LKR budget compliance, weather season), scoring quality out of 10 and adding refinement notes. |
+| **4. Tool-Use / ReAct Pattern** | [`src/tools/rag_tool.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/tools/rag_tool.py), [`src/tools/travel_tools.py`](file:///Users/kalindutheekshana/Desktop/Travel%20Agent/src/tools/travel_tools.py) | Workers dynamically invoke tools (`rag_knowledge_search`, `distance_and_route_calculator`, `budget_breakdown_estimator_lkr`). |
 
 ---
 
@@ -97,7 +107,7 @@ sequenceDiagram
     Orchestrator->>RAGWorker: EXECUTE_KNOWLEDGE_SEARCH
     RAGWorker-->>Orchestrator: RAG_RESULTS_READY (Corpus Chunks)
     Orchestrator->>RouteWorker: CALCULATE_ROUTE_BUDGET
-    RouteWorker-->>Orchestrator: ROUTE_BUDGET_READY (Estimates)
+    RouteWorker-->>Orchestrator: ROUTE_BUDGET_READY (LKR Estimates)
     Orchestrator->>Generator: GENERATE_PRELIMINARY_ITINERARY
     Generator-->>Orchestrator: PRELIMINARY_ITINERARY_GENERATED
     Orchestrator->>Critic: EVALUATE_AND_REFINE
@@ -139,7 +149,7 @@ The RAG pipeline ingests **21 domain-specific documents** located in [`knowledge
 
 ---
 
-## 4. Installation & Local Setup
+## 5. Installation & Local Setup
 
 ### Prerequisites
 - Python 3.9+
@@ -149,8 +159,8 @@ The RAG pipeline ingests **21 domain-specific documents** located in [`knowledge
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/your-username/lanka-travel-ai.git
-   cd lanka-travel-ai
+   git clone https://github.com/kalindutheekshana411/Travel-Agent.git
+   cd Travel-Agent
    ```
 
 2. **Set Up Environment Variables**:
@@ -175,29 +185,30 @@ The RAG pipeline ingests **21 domain-specific documents** located in [`knowledge
    python -m unittest discover tests
    ```
 
-5. **Launch Streamlit Web App**:
+5. **Launch Streamlit Web App Locally**:
    ```bash
    streamlit run app.py
    ```
 
 ---
 
-## 5. Deployment on Streamlit Community Cloud
+## 6. Streamlit Community Cloud Deployment
 
-1. Push your repository to GitHub.
-2. Log into [Streamlit Community Cloud](https://streamlit.io/cloud).
-3. Click **"New App"** -> Select your repository & main branch.
-4. Set Main file path to `app.py`.
-5. Under **Advanced Settings** -> **Secrets**, paste your API keys:
+The application is deployed and live on Streamlit Community Cloud:
+👉 **Live URL**: [https://travel-agent-hxvtvwuk9nhdhmatgakrk4.streamlit.app/](https://travel-agent-hxvtvwuk9nhdhmatgakrk4.streamlit.app/)
+
+### Deployment Configuration Steps:
+1. Pushed main branch to GitHub repository `kalindutheekshana411/Travel-Agent`.
+2. Created a new app on Streamlit Community Cloud connected to `app.py`.
+3. Added API key secrets under **Settings > Secrets**:
    ```toml
    GROQ_API_KEY = "your_groq_api_key_here"
    OPENROUTER_API_KEY = "your_openrouter_api_key_here"
    ```
-6. Click **Deploy!**
 
 ---
 
-## 6. Known Limitations & Future Roadmap
+## 7. Known Limitations & Future Roadmap
 
 1. **Live Weather API**: Currently relies on seasonal static monsoon documents; future updates will integrate live OpenWeatherMap API tools.
 2. **Train Seat Availability**: Train schedules are static knowledge; integrating official Sri Lanka Railways API would provide real-time seat availability.
